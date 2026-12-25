@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.1
+
+- `workflow-retro` starts only when the user runs `/sdd-engineering:workflow-retro`. Claude can no longer start it on its own.
+
 ## 1.0.0
 
 First release.
