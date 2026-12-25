@@ -28,9 +28,21 @@ function write(root, files) {
 }
 
 function track(root) {
-  execFileSync('git', ['init', '-q'], { cwd: root });
-  execFileSync('git', ['add', '-A', '-f'], { cwd: root });
+  execFileSync('git', ['init', '-q', '-b', 'main'], { cwd: root });
+  commit(root, {});
   return root;
+}
+
+export function git(root, args, date = '2026-01-01') {
+  const time = `${date}T12:00:00Z`;
+  const identity = ['-c', 'user.name=t', '-c', 'user.email=t@example.com', '-c', 'commit.gpgsign=false', '-c', 'core.hooksPath=/dev/null'];
+  execFileSync('git', [...identity, ...args], { cwd: root, stdio: 'pipe', env: { ...process.env, GIT_AUTHOR_DATE: time, GIT_COMMITTER_DATE: time } });
+}
+
+export function commit(root, files, date) {
+  write(root, files);
+  git(root, ['add', '-A', '-f']);
+  git(root, ['commit', '-q', '-m', 'c'], date);
 }
 
 export function makeRepo(files) {

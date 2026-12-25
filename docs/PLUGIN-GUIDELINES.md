@@ -14,8 +14,8 @@ plugins/<name>/
 ├── hooks/hooks.json
 ├── scripts/                 # scripts for hooks and MCP servers
 ├── evals/                   # test cases for `claude plugin eval`
-├── CHANGELOG.md
-├── COMPATIBILITY.md         # minimum Claude Code version, if the plugin needs one
+├── CHANGELOG.md             # a "## <version>" section per release, shown on the site
+├── COMPATIBILITY.md         # minimum Claude Code version, if the plugin needs one; shown on the site
 └── .mcp.json
 ```
 

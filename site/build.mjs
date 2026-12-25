@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import zlib from 'node:zlib';
 import { describeAccess } from './lib/access.mjs';
 import { resolveDependencies } from './lib/dependencies.mjs';
-import { artifactPage, homePage, missingPage } from './lib/pages.mjs';
+import { artifactPage, gettingStartedPage, homePage, missingPage, releasesPage } from './lib/pages.mjs';
 import { BuildError, readRepo } from './lib/read.mjs';
+import { readReleases } from './lib/releases.mjs';
 
 const HOME_LIMIT = 300_000;
 const here = import.meta.dirname;
@@ -35,7 +36,12 @@ export function build({ root, out, base, repo, commit }) {
   const homeBytes = Object.values(home).reduce((total, content) => total + zlib.gzipSync(content, { level: 9 }).length, 0);
   if (homeBytes >= HOME_LIMIT) throw new BuildError('index.html', `the home page needs ${homeBytes} compressed bytes, the limit is ${HOME_LIMIT}`);
 
-  const output = { ...home, '404.html': missingPage(site) };
+  const output = {
+    ...home,
+    '404.html': missingPage(site),
+    'whats-new/index.html': releasesPage(site, readReleases(root, plugins)),
+    'getting-started/index.html': gettingStartedPage(site),
+  };
   for (const item of artifacts) if (item.url) output[`${item.url}index.html`] = artifactPage(site, item);
 
   fs.rmSync(out, { recursive: true, force: true });
