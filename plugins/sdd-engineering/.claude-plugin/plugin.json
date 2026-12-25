@@ -1,0 +1,14 @@
+{
+  "name": "sdd-engineering",
+  "version": "1.0.0",
+  "description": "Spec-driven workflow for any repository: write a spec, plan it, implement it, review it and verify every acceptance criterion",
+  "author": {
+    "name": "Oleksandr Ulizko",
+    "url": "https://github.com/ulizko"
+  },
+  "dependencies": [
+    { "name": "engineering-paved-path", "version": "^1.0.0" },
+    { "name": "research-tools", "version": "^1.0.0" },
+    { "name": "architecture-review", "version": "^1.0.0" }
+  ]
+}

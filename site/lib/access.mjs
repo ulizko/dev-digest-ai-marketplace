@@ -106,7 +106,8 @@ function classifyFiles({ files, skills, folder }) {
   const unknown = new Set();
   for (const file of [...files.keys()].sort()) {
     const [top, ...rest] = file.split('/');
-    if (['README.md', 'CHANGELOG.md', 'LICENSE', 'LICENSE.md', '.mcp.json', 'hooks/hooks.json', '.claude-plugin/plugin.json'].includes(file)) continue;
+    if (['README.md', 'CHANGELOG.md', 'COMPATIBILITY.md', 'LICENSE', 'LICENSE.md', '.mcp.json', 'hooks/hooks.json', '.claude-plugin/plugin.json'].includes(file)) continue;
+    if (top === 'evals' && rest.length) continue;
     if (skillFiles.has(file) || /^agents\/.+\.md$/.test(file)) continue;
     if (['scripts', 'bin', 'hooks'].includes(top) && rest.length) scripts.push(file);
     else if (top === 'skills' && skillFiles.has(`skills/${rest[0]}/SKILL.md`) && !file.endsWith('/SKILL.md')) {

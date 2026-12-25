@@ -109,8 +109,8 @@ test('unknown frontmatter fields are listed as not analyzed', () => {
   assert.deepEqual(describeAccess(plugin).notAnalyzed, ['"futurePower" in agents/a.md', '"autorun" in skills/x/SKILL.md']);
 });
 
-test('a changelog and a license do not make the list incomplete', () => {
-  const plugin = readRepo(onePlugin({ 'CHANGELOG.md': 'x', 'LICENSE.md': 'x' }, { plugin: { metadata: { a: 1 } } })).plugins[0];
+test('documents and evals do not make the list incomplete', () => {
+  const plugin = readRepo(onePlugin({ 'CHANGELOG.md': 'x', 'LICENSE.md': 'x', 'COMPATIBILITY.md': 'x', 'evals/a/prompt.md': 'x', 'evals/a/fixture.sh': 'x' }, { plugin: { metadata: { a: 1 } } })).plugins[0];
   assert.deepEqual(describeAccess(plugin).notAnalyzed, []);
 });
 

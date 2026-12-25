@@ -13,6 +13,9 @@ plugins/<name>/
 ├── agents/<agent>.md
 ├── hooks/hooks.json
 ├── scripts/                 # scripts for hooks and MCP servers
+├── evals/                   # test cases for `claude plugin eval`
+├── CHANGELOG.md
+├── COMPATIBILITY.md         # minimum Claude Code version, if the plugin needs one
 └── .mcp.json
 ```
 
