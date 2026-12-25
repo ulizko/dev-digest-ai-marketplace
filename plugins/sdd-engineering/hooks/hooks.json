@@ -1,0 +1,13 @@
+{
+  "description": "Keeps the implementer agent away from git history and the working tree state",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          { "type": "command", "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/implementer-guard.sh\"" }
+        ]
+      }
+    ]
+  }
+}

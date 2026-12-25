@@ -1,2 +1,3 @@
 site/node_modules/
 site/dist/
+plugins/*/evals/results/

@@ -17,6 +17,10 @@
     {
       "name": "architecture-review",
       "source": "./plugins/architecture-review"
+    },
+    {
+      "name": "sdd-engineering",
+      "source": "./plugins/sdd-engineering"
     }
   ]
 }
