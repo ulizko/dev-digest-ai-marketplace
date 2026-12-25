@@ -10,10 +10,10 @@
 
 Dependencies alone would allow 2.1.110. Nested subagents raise the minimum. If they are turned off in your setup, `spec-creator` researches the questions itself and says so.
 
-Developing the plugin: `claude plugin eval` needs 2.1.269. Run the evals from the root of the marketplace repository, so that the dependencies load too:
+Developing the plugin: `claude plugin eval` needs 2.1.269. Run the evals from the root of the marketplace repository, so that the dependencies load too. The models are pinned so that results stay comparable between versions; the plugin's agents keep their own models.
 
 ```bash
-claude plugin eval . --eval-dir plugins/sdd-engineering/evals --ablation none --scaffold --no-publish --allow-tools "Bash(git *)" "Bash(rg *)" "Bash(ls *)"
+claude plugin eval . --eval-dir plugins/sdd-engineering/evals --model claude-opus-5-6 --judge-model claude-haiku-5-5 --ablation none --scaffold --no-publish --allow-tools "Bash(git *)" "Bash(rg *)" "Bash(ls *)"
 ```
 
 ## Other programs
