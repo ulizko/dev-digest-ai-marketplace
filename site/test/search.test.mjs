@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import MiniSearch from 'minisearch';
 import { readRepo } from '../lib/read.mjs';
-import { createSearch, requestUrl } from '../lib/search.mjs';
+import { createSearch, parseState, requestUrl } from '../lib/search.mjs';
 import { catalogRepo } from './helpers.mjs';
 
 const { artifacts } = readRepo(catalogRepo());
@@ -60,4 +60,11 @@ test('snippets do not show Markdown syntax', () => {
   for (const query of ['reviewing architecture', 'rollback a release', 'reserch', 'react component']) {
     for (const { id, snippet } of search(query)) assert.doesNotMatch(snippet.map(p => p.text).join(''), /`|\*\*|\]\(|(^|\s)(#+|\||>) /, `${query}: ${id}`);
   }
+});
+
+test('shared links are parsed safely', () => {
+  const state = query => parseState(new URLSearchParams(query));
+  assert.deepEqual(state('type=nonsense'), { q: '', type: 'all' });
+  assert.deepEqual(state('q=one&q=two&type=skill'), { q: 'one', type: 'skill' });
+  assert.deepEqual(state('type=constructor'), { q: '', type: 'all' });
 });

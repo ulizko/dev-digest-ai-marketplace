@@ -99,7 +99,7 @@ button[aria-pressed="true"] { background: var(--accent); border-color: var(--acc
 mark { background: var(--mark); color: var(--text); border-radius: .15rem; }
 
 .notice { padding: .6rem .8rem; border-left: 3px solid var(--notice-line); background: var(--notice); }
-.access { padding: 0 1rem .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
+.access { margin-top: 2rem; padding: 0 1rem .5rem; border: 1px solid var(--line); border-radius: .5rem; background: var(--surface); }
 .access h2 { margin-top: 1rem; }
 
 code { font-family: var(--mono); font-size: .9em; }
@@ -110,3 +110,4 @@ pre { margin: 0; padding: .8rem; overflow-x: auto; border: 1px solid var(--line)
 .content pre { margin: 1rem 0; }
 .content table { display: block; overflow-x: auto; border-collapse: collapse; overflow-wrap: normal; }
 .content th, .content td { padding: .4rem .6rem; border: 1px solid var(--line); text-align: left; vertical-align: top; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }

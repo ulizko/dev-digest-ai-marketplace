@@ -1,3 +1,4 @@
+const TYPES = ['plugin', 'skill', 'agent', 'doc'];
 const MAX_QUERY = 200;
 const SNIPPET = 160;
 const WORD = /[\p{L}\p{N}]+/gu;
@@ -30,6 +31,11 @@ export function createSearch(MiniSearch, docs) {
     const found = index.search(cleaned);
     return found.filter(({ score }) => score >= found[0].score * 0.1).map(({ id, terms }) => ({ id, snippet: snippet(byId.get(id), new Set(terms)) }));
   };
+}
+
+export function parseState(params) {
+  const type = params.get('type');
+  return { q: params.get('q') ?? '', type: TYPES.includes(type) ? type : 'all' };
 }
 
 export function requestUrl(repo, query) {
