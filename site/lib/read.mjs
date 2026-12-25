@@ -62,7 +62,7 @@ function readText(root, files, file) {
   return content.toString('utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
 }
 
-function parseJson(file, text) {
+export function parseJson(file, text) {
   let value;
   try {
     value = JSON.parse(text);
@@ -255,4 +255,4 @@ function firstParagraph(markdown) {
 }
 
 const joinText = (...parts) => parts.filter(Boolean).join('\n\n');
-const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
+export const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);
