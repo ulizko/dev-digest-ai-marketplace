@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: planner-covers-approved-spec
+plugins:
+  - ../..
+  - ../../../engineering-paved-path
+  - ../../../research-tools
+  - ../../../architecture-review
+context:
+  scaffold_script: fixture.sh
