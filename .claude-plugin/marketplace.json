@@ -1,0 +1,22 @@
+{
+  "name": "dev-digest-ai-marketplace",
+  "description": "Claude Code plugins by Dev Digest",
+  "owner": {
+    "name": "Oleksandr Ulizko",
+    "url": "https://github.com/ulizko"
+  },
+  "plugins": [
+    {
+      "name": "engineering-paved-path",
+      "source": "./plugins/engineering-paved-path"
+    },
+    {
+      "name": "research-tools",
+      "source": "./plugins/research-tools"
+    },
+    {
+      "name": "architecture-review",
+      "source": "./plugins/architecture-review"
+    }
+  ]
+}
