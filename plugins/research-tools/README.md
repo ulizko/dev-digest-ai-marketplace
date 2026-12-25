@@ -1,7 +1,5 @@
 # research-tools
 
-> Draft (`0.x`): the report format may change.
-
 The `researcher` agent answers one concrete question from the repository or from external sources. It returns a report with evidence, links and a list of what it could not find. Works in any repository.
 
 ## Install
