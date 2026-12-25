@@ -15,7 +15,7 @@ const on = (name, version) => ({ name, version });
 test('architecture-review installs engineering-paved-path', () => {
   const { plugins, marketplace } = readRepo(catalogRepo());
   assert.deepEqual(resolveDependencies(plugins.find(p => p.name === 'architecture-review'), plugins, marketplace), {
-    installs: [{ name: 'engineering-paved-path', range: '^0.1.0', outdated: false }],
+    installs: [{ name: 'engineering-paved-path', range: '^0.1.0', outdated: false, unmet: false }],
     removed: [],
   });
 });
@@ -27,7 +27,7 @@ test('indirect dependencies are included once', () => {
 
 test('ranges from several plugins are combined', () => {
   const { installs } = resolve('a', { a: { dependencies: ['b', on('c', '^0.1.0')] }, b: { dependencies: [on('c', '~0.2.0')] }, c: {} });
-  assert.deepEqual(installs.find(i => i.name === 'c'), { name: 'c', range: '^0.1.0 and ~0.2.0', outdated: true });
+  assert.deepEqual(installs.find(i => i.name === 'c'), { name: 'c', range: '^0.1.0 and ~0.2.0', outdated: false, unmet: true });
 });
 
 test('a cycle terminates and leaves out the plugin itself', () => {
@@ -37,7 +37,12 @@ test('a cycle terminates and leaves out the plugin itself', () => {
 
 test('version on main outside the range is outdated', () => {
   const { installs } = resolve('a', { a: { dependencies: [on('b', '^0.1.0')] }, b: { version: '0.2.0' } });
-  assert.equal(installs[0].outdated, true);
+  assert.deepEqual([installs[0].outdated, installs[0].unmet], [true, false]);
+});
+
+test('version on main below the range is unmet, not outdated', () => {
+  const { installs } = resolve('a', { a: { dependencies: [on('b', '^2.0.0')] }, b: {} });
+  assert.deepEqual([installs[0].outdated, installs[0].unmet], [false, true]);
 });
 
 test('dependency with a null rename is removed', () => {

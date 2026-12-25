@@ -14,6 +14,7 @@ const CATALOG = '.claude-plugin/marketplace.json';
 const MANIFEST = '.claude-plugin/plugin.json';
 const SAFE_NAME = /^[a-z0-9][a-z0-9._-]*$/i;
 const PATH_FIELDS = ['skills', 'agents', 'commands', 'hooks', 'mcpServers', 'lspServers', 'outputStyles', 'themes'];
+const SEARCHABLE_FILE = 50_000;
 const TYPES = ['plugin', 'skill', 'agent', 'doc'];
 
 export function readRepo(root) {
@@ -57,7 +58,9 @@ function trackedFiles(root) {
 
 function readText(root, files, file) {
   if (!files.has(file)) throw new BuildError(file, 'file is missing');
-  const content = fs.readFileSync(path.join(root, files.get(file)));
+  const actual = path.join(fs.realpathSync(root), files.get(file));
+  if (fs.realpathSync(actual) !== actual) throw new BuildError(file, 'is a symlink on disk but not in git');
+  const content = fs.readFileSync(actual);
   if (content.includes(0)) return '';
   return content.toString('utf8').replace(/^\uFEFF/, '').replaceAll('\r\n', '\n');
 }
@@ -133,7 +136,7 @@ function pluginArtifact({ plugin, folder, contents }, manifest) {
     name: plugin,
     description: manifest.description,
     body,
-    text: joinText(body, (manifest.keywords ?? []).join(' '), ...others.map(([, text]) => text)),
+    text: joinText(body, (manifest.keywords ?? []).join(' '), ...searchable(others)),
     frontmatter: {},
     plugin,
     path: folder,
@@ -145,11 +148,11 @@ function pluginArtifact({ plugin, folder, contents }, manifest) {
 function skillArtifact(context, file) {
   const folder = path.posix.dirname(file);
   const supporting = [...context.contents].filter(([name]) => name.startsWith(`${folder}/`) && name !== file);
-  const artifact = markdownArtifact(context, 'skill', file, path.posix.basename(folder), supporting.map(([, text]) => text));
+  const artifact = markdownArtifact(context, 'skill', file, path.posix.basename(folder), searchable(supporting));
   return {
     ...artifact,
     url: `plugins/${context.plugin}/skills/${artifact.name}/`,
-    invocation: `/${context.plugin}:${artifact.name}`,
+    invocation: artifact.frontmatter['user-invocable'] === false ? null : `/${context.plugin}:${artifact.name}`,
   };
 }
 
@@ -254,5 +257,6 @@ function firstParagraph(markdown) {
   return paragraph.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1').replace(/[`*]/g, '').replace(/\s+/g, ' ');
 }
 
+const searchable = files => files.map(([, text]) => text).filter(text => text.length <= SEARCHABLE_FILE);
 const joinText = (...parts) => parts.filter(Boolean).join('\n\n');
 export const isObject = value => typeof value === 'object' && value !== null && !Array.isArray(value);

@@ -129,3 +129,15 @@ test('size limit', () => {
   const noise = crypto.randomBytes(300_000).toString('base64');
   assert.throws(() => site(onePlugin({ 'skills/x/SKILL.md': skill('x', noise) })), BuildError);
 });
+
+test('unmet dependency range and extra settings are shown', () => {
+  const root = catalogRepo({
+    'plugins/engineering-paved-path/.claude-plugin/plugin.json': { name: 'engineering-paved-path', version: '0.0.1', description: 'd' },
+    'plugins/architecture-review/.mcp.json': { db: { command: 'x', env: { KEY: 'secret-value' } } },
+  });
+  const content = text(site(root).page(inCatalog));
+  assert.ok(content.includes('The version described here is not in this range'));
+  assert.ok(!content.includes('You will get an older version'));
+  assert.ok(content.includes('also sets: env'));
+  assert.ok(!content.includes('secret-value'));
+});

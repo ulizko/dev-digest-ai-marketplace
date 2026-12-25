@@ -35,7 +35,7 @@ export function createSearch(MiniSearch, docs) {
 
 export function parseState(params) {
   const type = params.get('type');
-  return { q: params.get('q') ?? '', type: TYPES.includes(type) ? type : 'all' };
+  return { q: (params.get('q') ?? '').slice(0, MAX_QUERY), type: TYPES.includes(type) ? type : 'all' };
 }
 
 export function requestUrl(repo, query) {
@@ -59,6 +59,7 @@ function normalize(word) {
 
 function snippet({ name, description, text }, terms) {
   const source = [text, description, name].map(plainText).find(value => findHits(value, terms).length);
+  if (!source) return null;
   const hits = findHits(source, terms);
   const [start, end] = widen(source, bestWindow(hits));
   const parts = [];

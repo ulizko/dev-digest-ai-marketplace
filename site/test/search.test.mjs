@@ -66,5 +66,16 @@ test('shared links are parsed safely', () => {
   const state = query => parseState(new URLSearchParams(query));
   assert.deepEqual(state('type=nonsense'), { q: '', type: 'all' });
   assert.deepEqual(state('q=one&q=two&type=skill'), { q: 'one', type: 'skill' });
+  assert.equal(state(`q=${'x'.repeat(500)}`).q.length, 200);
   assert.deepEqual(state('type=constructor'), { q: '', type: 'all' });
+});
+
+test('every word of every artifact can be searched', () => {
+  const corpus = new Set(artifacts.flatMap(({ name, description, text }) => `${name} ${description} ${text}`.match(/[\p{L}\p{N}]+/gu)));
+  for (const word of corpus) assert.doesNotThrow(() => search(word), word);
+});
+
+test('a match only inside a link address has no snippet', () => {
+  const only = createSearch(MiniSearch, [{ id: 'a', type: 'doc', name: 'n', description: 'd', text: '[here](https://example.com/zebra)' }]);
+  assert.deepEqual(only('zebra'), [{ id: 'a', snippet: null }]);
 });

@@ -1,4 +1,5 @@
 const { base, repo } = document.body.dataset;
+const copied = document.querySelector('#copied');
 document.documentElement.classList.add('js');
 
 for (const button of document.querySelectorAll('button.copy')) {
@@ -12,8 +13,8 @@ for (const button of document.querySelectorAll('button.copy')) {
       message = 'Press Ctrl+C / ⌘C';
     }
     button.textContent = message;
-    announce(message);
-    setTimeout(() => { button.textContent = label; }, 2000);
+    copied.textContent = message;
+    setTimeout(() => { button.textContent = label; copied.textContent = ''; }, 2000);
   });
 }
 
@@ -27,19 +28,6 @@ function selectCommand(button) {
     button.before(command);
   }
   getSelection().selectAllChildren(command);
-}
-
-function announce(message) {
-  let region = document.querySelector('#copied');
-  if (!region) {
-    region = document.createElement('p');
-    region.id = 'copied';
-    region.className = 'visually-hidden';
-    region.setAttribute('role', 'status');
-    document.body.append(region);
-  }
-  region.textContent = '';
-  setTimeout(() => { region.textContent = message; }, 50);
 }
 
 async function startSearch() {
@@ -103,7 +91,7 @@ async function startSearch() {
   }
 
   function show() {
-    const results = search(state.q);
+    const results = search(state.q).filter(({ id }) => cards.has(id));
     const matches = type => results.filter(({ id }) => type === 'all' || cards.get(id).dataset.type === type);
     const visible = matches(state.type);
     for (const card of cards.values()) card.hidden = true;

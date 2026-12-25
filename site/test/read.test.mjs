@@ -127,3 +127,23 @@ for (const [name, [create, file]] of Object.entries(broken)) {
     });
   });
 }
+
+test('large supporting files stay out of the search text but in the plugin', () => {
+  const { plugins } = readRepo(onePlugin({ 'servers/index.js': `bundled ${'x'.repeat(60_000)}`, 'scripts/a.sh': 'smallscript' }));
+  assert.ok(!plugins[0].artifact.text.includes('bundled'));
+  assert.ok(plugins[0].artifact.text.includes('smallscript'));
+  assert.ok(plugins[0].files.has('servers/index.js'));
+});
+
+test('a skill hidden from the menu has no command', () => {
+  const { plugins } = readRepo(onePlugin({ 'skills/x/SKILL.md': '---\ndescription: d\nuser-invocable: false\n---\n' }));
+  assert.equal(plugins[0].skills[0].invocation, null);
+});
+
+test('a tracked file replaced by a symlink on disk is rejected', () => {
+  const root = onePlugin({ 'scripts/a.sh': 'x' });
+  const file = path.join(root, 'plugins/p/scripts/a.sh');
+  fs.rmSync(file);
+  fs.symlinkSync('/etc/hosts', file);
+  assert.throws(() => readRepo(root), BuildError);
+});

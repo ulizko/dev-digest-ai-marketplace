@@ -96,7 +96,7 @@ function useSection(site, item, siblings) {
     ${components.length > 0 && html`
       <section>
         <h2>${item.type === 'plugin' ? 'What is inside' : 'Also in this plugin'}</h2>
-        <ul>${components.map(other => html`<li><a href="${site.base}${other.url}">${other.name}</a> (${other.type}): <code>${other.invocation}</code></li>`)}</ul>
+        <ul>${components.map(other => html`<li><a href="${site.base}${other.url}">${other.name}</a> (${other.type})${other.invocation && html`: <code>${other.invocation}</code>`}</li>`)}</ul>
       </section>`}`;
 }
 
@@ -106,9 +106,10 @@ function dependencySection(site, plugin) {
   return html`
     <section>
       <h2>Also installs</h2>
-      <ul>${installs.map(({ name, range, outdated }) => html`
+      <ul>${installs.map(({ name, range, outdated, unmet }) => html`
         <li><a href="${site.base}plugins/${name}/">${name}</a>${range && html` <code>${range}</code>`}
           ${outdated && html`<p class="notice">You will get an older version than the one described here. See the <a href="https://github.com/${site.repo}/tags">released versions</a>.</p>`}
+          ${unmet && html`<p class="notice">The version described here is not in this range. See the <a href="https://github.com/${site.repo}/tags">released versions</a>.</p>`}
         </li>`)}</ul>
     </section>`;
 }
@@ -125,8 +126,8 @@ function accessSection(site, plugin) {
       ${group('Agents', agents.map(agent => html`<strong>${agent.name}</strong>: ${agentTools(agent)}`))}
       ${group('Skills', allowed.map(skill => html`<strong>${skill.name}</strong>. Can use without asking: ${skill.allowed.join(', ')}`))}
       ${group('Runs when the skill is used', commands.map(({ skill, command }) => html`<strong>${skill}</strong>: <code>${command}</code>`))}
-      ${group('Runs automatically (hooks)', hooks.map(hook => html`<strong>${hook.event}</strong>${hook.matcher && html` for <code>${hook.matcher}</code>`}, ${hook.type.replace('_', ' ')}: <code>${hook.target}</code> (${hook.source})`))}
-      ${group('MCP servers', mcp.map(server => html`<strong>${server.name}</strong>: <code>${server.target}</code>`))}
+      ${group('Runs automatically (hooks)', hooks.map(hook => html`<strong>${hook.event}</strong>${hook.matcher && html` for <code>${hook.matcher}</code>`}, ${hook.type.replace('_', ' ')}: <code>${hook.target}</code> (${hook.source})${otherSettings(hook)}`))}
+      ${group('MCP servers', mcp.map(server => html`<strong>${server.name}</strong>: <code>${server.target}</code>${otherSettings(server)}`))}
       ${group('Scripts', scripts.map(file => html`<a href="${sourceUrl(site, `${plugin.folder}/${file}`)}">${file}</a>`))}
       ${group('Not analyzed', notAnalyzed)}
       ${!hooks.length && !mcp.length && !scripts.length && !notAnalyzed.length && html`<p>No hooks, MCP servers or scripts found.</p>`}
@@ -134,6 +135,8 @@ function accessSection(site, plugin) {
       <p>Collected automatically from the plugin's files. This is not a security review. <a href="${sourceUrl(site, plugin.folder)}">Read the source before you install</a>.</p>
     </section>`;
 }
+
+const otherSettings = ({ settings }) => settings.length > 0 && html`, also sets: ${settings.join(', ')}`;
 
 function agentTools({ tools, disallowed }) {
   const except = disallowed.length ? `, except ${disallowed.join(', ')}` : '';
@@ -158,6 +161,7 @@ function layout(site, { title, description }, content) {
   <a class="skip" href="#main">Skip to content</a>
   <header><a href="${base}">${TITLE}</a> <a href="https://github.com/${repo}">GitHub</a></header>
   <main id="main">${content}</main>
+  <p id="copied" class="visually-hidden" role="status"></p>
   <footer><p>Built from <a href="https://github.com/${repo}/commit/${commit}">${commit.slice(0, 7)}</a>. Plugins run code with your user privileges: <a href="https://github.com/${repo}/blob/${commit}/docs/SECURITY.md">what to check before you install</a>.</p></footer>
 </body>
 </html>`}\n`;

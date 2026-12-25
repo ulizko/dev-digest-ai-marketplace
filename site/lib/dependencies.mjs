@@ -11,9 +11,15 @@ export function resolveDependencies(plugin, plugins, marketplace) {
   const installs = [...ranges].map(([name, wanted]) => ({
     name,
     range: [...wanted].join(' and ') || null,
-    outdated: [...wanted].some(range => !semver.satisfies(byName.get(name).version, range)),
+    ...compare(byName.get(name).version, [...wanted]),
   }));
   return { installs, removed: [...removed] };
+
+  function compare(version, wanted) {
+    const missed = wanted.filter(range => !semver.satisfies(version, range));
+    const outdated = missed.length > 0 && missed.every(range => semver.gtr(version, range));
+    return { outdated, unmet: missed.length > 0 && !outdated };
+  }
 
   function collect(current) {
     for (const { name, range, marketplace: source } of current.dependencies) {

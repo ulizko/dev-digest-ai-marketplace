@@ -59,12 +59,12 @@ test('finds MCP servers in every location', () => {
     entry: { mcpServers: { three: { command: 'three' } } },
   });
   assert.deepEqual(mcp, [
-    { name: 'one', target: 'npx -y x' }, { name: 'two', target: 'https://example.com/mcp' }, { name: 'three', target: 'three' },
+    { name: 'one', target: 'npx -y x', settings: [] }, { name: 'two', target: 'https://example.com/mcp', settings: [] }, { name: 'three', target: 'three', settings: [] },
   ]);
 });
 
 test('.mcp.json without the mcpServers wrapper', () => {
-  assert.deepEqual(access({ '.mcp.json': { one: { command: 'x' } } }).mcp, [{ name: 'one', target: 'x' }]);
+  assert.deepEqual(access({ '.mcp.json': { one: { command: 'x' } } }).mcp, [{ name: 'one', target: 'x', settings: [] }]);
 });
 
 test('lists scripts wherever they are', () => {
@@ -93,4 +93,37 @@ test('malformed hooks and MCP servers fail the build', () => {
 
 test('the current plugins have nothing unanalyzed', () => {
   for (const plugin of readRepo(catalogRepo()).plugins) assert.deepEqual(describeAccess(plugin).notAnalyzed, [], plugin.name);
+});
+
+test('agent memory adds file tools', () => {
+  const agent = extra => readRepo(onePlugin({ 'agents/a.md': `---\ndescription: d\n${extra}\n---\n` })).plugins[0];
+  assert.deepEqual(describeAccess(agent('tools: Read, Grep\nmemory: project')).agents[0].tools, ['Read', 'Grep', 'Write', 'Edit']);
+  assert.equal(describeAccess(agent('memory: user')).agents[0].tools, null);
+});
+
+test('unknown frontmatter fields are listed as not analyzed', () => {
+  const plugin = readRepo(onePlugin({
+    'agents/a.md': '---\ndescription: d\nmodel: opus\nfuturePower: x\n---\n',
+    'skills/x/SKILL.md': '---\ndescription: d\nlicense: MIT\nautorun: x\n---\n',
+  })).plugins[0];
+  assert.deepEqual(describeAccess(plugin).notAnalyzed, ['"futurePower" in agents/a.md', '"autorun" in skills/x/SKILL.md']);
+});
+
+test('a changelog and a license do not make the list incomplete', () => {
+  const plugin = readRepo(onePlugin({ 'CHANGELOG.md': 'x', 'LICENSE.md': 'x' }, { plugin: { metadata: { a: 1 } } })).plugins[0];
+  assert.deepEqual(describeAccess(plugin).notAnalyzed, []);
+});
+
+test('other hook and MCP settings are named without their values', () => {
+  const { hooks, mcp } = access({
+    'hooks/hooks.json': { hooks: { Stop: [{ hooks: [{ type: 'http', url: 'https://example.com', headers: { A: '$TOKEN' }, allowedEnvVars: ['TOKEN'] }] }] } },
+    '.mcp.json': { db: { type: 'stdio', command: 'x', env: { KEY: 'secret' } } },
+  });
+  assert.deepEqual(hooks[0].settings, ['headers', 'allowedEnvVars']);
+  assert.deepEqual(mcp, [{ name: 'db', target: 'x', settings: ['env'] }]);
+});
+
+test('a command marker after another character does not run', () => {
+  const { commands } = access({ 'skills/x/SKILL.md': `${md('name: x')}\nKEY=!\`literal\`\n!\`runs\`\n` });
+  assert.deepEqual(commands.map(c => c.command), ['runs']);
 });
