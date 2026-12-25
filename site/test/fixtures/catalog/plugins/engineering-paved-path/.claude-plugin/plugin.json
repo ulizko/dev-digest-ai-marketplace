@@ -1,0 +1,9 @@
+{
+  "name": "engineering-paved-path",
+  "version": "0.1.0",
+  "description": "Dev Digest engineering rules: server/ layering, client/ file placement, and capturing insights in INSIGHTS.md",
+  "author": {
+    "name": "Oleksandr Ulizko",
+    "url": "https://github.com/ulizko"
+  }
+}

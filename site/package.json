@@ -1,0 +1,18 @@
+{
+  "name": "marketplace-site",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test \"test/*.test.mjs\""
+  },
+  "dependencies": {
+    "markdown-it": "^15.2.1",
+    "minisearch": "^7.3.0",
+    "semver": "^7.8.6",
+    "yaml": "^2.9.1"
+  }
+}
