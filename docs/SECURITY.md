@@ -52,7 +52,7 @@ An unsafe release contains a secret, malicious code or a vulnerability, or damag
 
 1. **Revoke secrets** if any were in the release. Treat them as compromised.
 2. **Stop the spread.** If there is a good version, do a [rollback](RELEASES.md#rollback). If there isn't, remove the plugin from `plugins` and add `"<name>": null` to `renames` in `marketplace.json`: the plugin is disabled for users once their marketplace updates.
-3. **Delete the tag** of the unsafe version so that dependencies can't resolve to it. This is the only exception to the rule against changing tags:
+3. **Delete the tag** of the unsafe version so that dependencies can't resolve to it. This is the only exception to the rule against changing tags. The `release tags` ruleset blocks deletion for everyone, so an admin sets it to **Disabled** in [repository settings](https://github.com/ulizko/dev-digest-ai-marketplace/settings/rules), deletes the tag, and sets it back to **Active**:
 
    ```bash
    git push origin --delete <name>--v<bad-version>
