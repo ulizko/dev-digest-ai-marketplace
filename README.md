@@ -29,7 +29,7 @@ Plugins at version `0.x` are drafts.
 
 | Plugin | What it provides | Depends on |
 | --- | --- | --- |
-| [engineering-paved-path](plugins/engineering-paved-path/README.md) | Dev Digest engineering rules | — |
+| [engineering-paved-path](plugins/engineering-paved-path/README.md) | engineering skills for TypeScript web projects | — |
 | [research-tools](plugins/research-tools/README.md) | researcher agent | — |
 | [architecture-review](plugins/architecture-review/README.md) | architectural boundary review agent | `engineering-paved-path` |
 

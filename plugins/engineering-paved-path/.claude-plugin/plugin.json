@@ -1,7 +1,7 @@
 {
   "name": "engineering-paved-path",
-  "version": "0.1.0",
-  "description": "Dev Digest engineering rules: server/ layering, client/ file placement, and capturing insights in INSIGHTS.md",
+  "version": "1.0.0",
+  "description": "Engineering skills for TypeScript web projects: architecture, React, Next.js, testing, Fastify, Drizzle, PostgreSQL, Zod, security and Mermaid",
   "author": {
     "name": "Oleksandr Ulizko",
     "url": "https://github.com/ulizko"

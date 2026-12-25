@@ -1,47 +1,53 @@
 ---
 name: onion-architecture
-description: Use when adding, moving or reviewing backend code in server/ (DevDigest Fastify API) or reviewer-core/ and deciding where a route, service, repository, DB query, adapter or external call (git, GitHub, LLM, embedder, code index, secrets) lives, or when a route handler is about to call container.db or an adapter directly. Not for Fastify, Drizzle or Postgres API details (fastify-best-practices, drizzle-orm-patterns, postgresql-table-design).
+description: Use when adding, moving or reviewing backend code and deciding where a route, use case, database query, adapter or external call (git, HTTP API, LLM, queue, secrets) belongs, or when a route handler is about to query the database or call an SDK directly. Not for framework, ORM or SQL details.
 ---
 
-# Onion architecture — server/ layers
+# Onion architecture
 
-Dependencies point inward. A route knows its service, a service knows ports and its repository, and only the edge (adapters, repositories, the container) knows SDKs and SQL. Paths are from `server/`.
+Dependencies point inward. A route knows its service, a service knows its repository and ports, and only the edge knows SDKs and SQL.
 
 ```
-routes.ts ──▶ service.ts ──▶ repository.ts ──▶ db (drizzle)
-   (HTTP)       (use case)  └──▶ ports in @devdigest/shared ◀── src/adapters/<kind>/ (git, github, llm, …)
-                    └──▶ domain: reviewer-core, module helpers.ts (pure)
-platform/container.ts — composition root: the only place that binds a port to its adapter
+route ──▶ service ──┬──▶ repository ──▶ database
+ (HTTP)  (use case) ├──▶ port ◀── adapter (git, HTTP API, LLM, …)
+                    └──▶ domain (pure functions and types)
+composition root: creates repositories and adapters and hands them to services
 ```
 
-The layers below are the rule, not the nearest existing file. `pulls/`, `polling/`, `settings/` and `workspace/` routes query `container.db` and call adapters inline; `repo-intel/service.ts` and `reviews/diff-loader.ts` import pure parsers from `src/adapters/`. That is legacy: don't copy it into new code, and don't refactor it inside a change about something else.
+The service may depend on the repository class itself. Add an interface for it only if the repository does so already, or a second implementation exists.
+
+## The repository's own rules come first
+
+Before you apply this skill, read what the repository says about its architecture: `AGENTS.md` or `CLAUDE.md` at the root and in the affected package, then the architecture documents they link to. Where they differ from this skill, they win.
+
+Map the layers below to the folders the repository really uses. If a layer doesn't exist there, don't create it for a change that doesn't need it. Existing code that breaks a rule is legacy: don't copy it, and don't refactor it inside a change about something else.
 
 ## Layers
 
-| Layer | Files | Does | Must not |
-|---|---|---|---|
-| Route | `modules/<name>/routes.ts` | zod schemas for params/body/response, `getContext(container, req)`, one call to the service, throw `AppError` subclasses | import `drizzle-orm`, `db/schema`, `src/adapters/**`; touch `container.db`, `container.git`, `container.github()`, `container.llm()`, `container.secrets` |
-| Service | `modules/<name>/service.ts` (+ `run-executor.ts`) | use-case logic; built as `new XService(app.container)`; gets adapters as port types via the container | import `fastify`, `drizzle-orm`, `src/adapters/**` |
-| Repository | `modules/<name>/repository.ts` | every SQL query for the module; takes `Db`, returns rows | import `fastify`, the container, adapters, other modules' services |
-| Domain | `reviewer-core/src/**`, `modules/<name>/helpers.ts`, `constants.ts` | pure functions and types | any I/O (DB, network, fs, process) |
-| Port | `src/vendor/shared/adapters.ts` | interface for an external capability | concrete classes |
-| Adapter | `src/adapters/<kind>/` | implements a port with an SDK/CLI; mock in `src/adapters/mocks.ts` | import `modules/**` |
-| Composition root | `platform/container.ts` | construct adapters lazily, apply `ContainerOverrides` for tests | business logic |
+| Layer | Does | Must not |
+|---|---|---|
+| Route | validates input, resolves the caller, makes one call to a service, maps errors to responses | query the database, call an adapter, or import the ORM or an SDK |
+| Service | use-case logic; gets its repository and ports from outside | import the web framework, the ORM or a concrete adapter |
+| Repository | every query for its module; returns data | import the web framework, adapters or another module's service |
+| Domain | pure functions and types | do any I/O: database, network, file system, process |
+| Port | an interface for an external capability | contain concrete classes |
+| Adapter | implements a port with an SDK or a CLI; may import the port and domain types | import routes, services or repositories |
+| Composition root | creates adapters and lets tests replace them | contain business logic |
 
 ## Adding a capability
 
-1. New external call → add a method to the port in `src/vendor/shared/adapters.ts` (then copy shared to client, see root AGENTS.md), implement it in `src/adapters/<kind>/`, add it to the mock in `src/adapters/mocks.ts`.
-2. New query → a method on the module's repository.
-3. Orchestration → a service method that calls the repository and `this.container.<adapter>`.
-4. Route → validate, `getContext`, call the service method, return its result.
-5. Tests go in `test/` (never colocated): `test/<module>-<topic>.test.ts` for the service with mock adapters (hermetic), `test/<module>-<topic>.it.test.ts` for the repository against Postgres.
+1. New external call: add a method to the port, implement it in the adapter, and add it to the test double.
+2. New query: add a method to the module's repository.
+3. Orchestration: a service method that calls the repository and the ports.
+4. Route: validate, call the service method, return its result.
+5. Tests: the service with test doubles and no I/O; the repository against a real database.
 
-## Review checklist (violations to report)
+## Review checklist
 
-- A new or changed handler in `routes.ts` that queries `container.db` or calls an adapter instead of a service.
-- `drizzle-orm` or `db/schema` imported outside `repository.ts`, `db/`, or legacy routes.
-- A service or route importing from `src/adapters/**` instead of using the port via the container.
-- An SDK (`simple-git`, `octokit`, `openai`, `@anthropic-ai/sdk`) imported outside `src/adapters/`.
-- A port method added without its mock in `src/adapters/mocks.ts`.
-- I/O inside `reviewer-core/` or a module's `helpers.ts`.
-- Secrets read from env or config instead of `container.secrets`.
+- A new or changed route handler queries the database or calls an adapter instead of a service.
+- The ORM or a database schema is imported outside the repository layer. Schema definitions, migrations and database setup are not violations.
+- A service or route imports a concrete adapter instead of using the port.
+- An SDK is imported outside its adapter.
+- A port method was added without its test double.
+- Domain code does I/O.
+- A secret is read where it is used instead of coming from the composition root.
