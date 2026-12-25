@@ -45,3 +45,4 @@ Plugins at version `0.x` are drafts.
 | [docs/SECURITY.md](docs/SECURITY.md) | permissions, secrets, script review, response to an unsafe release |
 | [docs/RELEASES.md](docs/RELEASES.md) | SemVer, tags, updates, channels, rollback |
 | [docs/SITE-SPEC.md](docs/SITE-SPEC.md) | how the catalog site works |
+| [docs/COST-BASELINE.md](docs/COST-BASELINE.md) | what the `sdd-engineering` evals cost |
