@@ -38,7 +38,10 @@ function trackedFiles(root) {
     return [file, meta.slice(0, 6)];
   }));
   const files = new Map();
-  for (const file of modes.keys()) expand(file, file, []);
+  for (const [file, mode] of modes) {
+    if (mode === '160000') throw new BuildError(file, 'submodules are not supported');
+    expand(file, file, []);
+  }
   return files;
 
   function expand(visible, actual, chain) {

@@ -52,7 +52,7 @@ const words = text => text.match(WORD) ?? [];
 function normalize(word) {
   const term = word.toLowerCase();
   if (term.length < 2 || COMMON.has(term)) return null;
-  if (term.length < 5) return term;
+  if (term.length < 4) return term;
   const ending = ENDINGS.find(item => term.endsWith(item) && term.length - item.length >= 4);
   return (ending ? term.slice(0, -ending.length) : term).replace(/e$/, '');
 }
@@ -95,7 +95,7 @@ function findHits(text, terms) {
 function bestWindow(hits) {
   let best = { score: 0 };
   hits.forEach((first, index) => {
-    const inside = hits.slice(index).filter(hit => hit.end <= first.start + SNIPPET);
+    const inside = hits.slice(index, index + SNIPPET).filter(hit => hit.end <= first.start + SNIPPET);
     const score = new Set(inside.map(hit => hit.term)).size;
     if (score > best.score) best = { score, start: first.start, end: inside.at(-1).end };
   });

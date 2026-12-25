@@ -105,7 +105,7 @@ test('markdown is safe', () => {
 });
 
 test('content headings sit below the page heading', () => {
-  assert.match(renderMarkdown('# Title', { path: 'README.md', repo, commit }), /<h2>Title<\/h2>/);
+  assert.match(renderMarkdown('# Title', { path: 'README.md', repo, commit }), /<h3>Title<\/h3>/);
 });
 
 test('names and descriptions are escaped', () => {
@@ -140,4 +140,16 @@ test('unmet dependency range and extra settings are shown', () => {
   assert.ok(!content.includes('You will get an older version'));
   assert.ok(content.includes('also sets: env'));
   assert.ok(!content.includes('secret-value'));
+});
+
+test('commands that run on load are not described as nothing found', () => {
+  const content = text(site(onePlugin({ 'skills/x/SKILL.md': skill('x', '!`git status`') })).page('plugins/p/index.html'));
+  assert.ok(content.includes('Runs when the skill is used'));
+  assert.ok(!content.includes('No hooks, MCP servers or scripts found'));
+});
+
+test('copy buttons on a page have different names', () => {
+  const html = site(catalogRepo()).page('plugins/architecture-review/agents/architecture-reviewer/index.html');
+  const labels = [...html.matchAll(/class="copy js-only"[^>]*aria-label="([^"]+)"/g)].map(match => match[1]);
+  assert.deepEqual(labels, ['Copy: install command', 'Copy: how to use it']);
 });

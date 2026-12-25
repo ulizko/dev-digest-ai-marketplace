@@ -79,3 +79,19 @@ test('a match only inside a link address has no snippet', () => {
   const only = createSearch(MiniSearch, [{ id: 'a', type: 'doc', name: 'n', description: 'd', text: '[here](https://example.com/zebra)' }]);
   assert.deepEqual(only('zebra'), [{ id: 'a', snippet: null }]);
 });
+
+const oneDoc = text => createSearch(MiniSearch, [{ id: 'a', type: 'doc', name: 'n', description: 'd', text }]);
+
+test('singular and plural find each other', () => {
+  for (const [one, many] of [['file', 'files'], ['rule', 'rules'], ['hook', 'hooks'], ['tree', 'trees'], ['release', 'releases']]) {
+    assert.equal(oneDoc(many)(one).length, 1, `${one} finds ${many}`);
+    assert.equal(oneDoc(one)(many).length, 1, `${many} finds ${one}`);
+  }
+});
+
+test('a document with very many matches stays fast', () => {
+  const find = oneDoc('zebra '.repeat(100_000));
+  const start = performance.now();
+  find('zebra');
+  assert.ok(performance.now() - start < 2000);
+});

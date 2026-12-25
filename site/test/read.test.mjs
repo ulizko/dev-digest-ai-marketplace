@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { test } from 'node:test';
@@ -146,4 +147,10 @@ test('a tracked file replaced by a symlink on disk is rejected', () => {
   fs.rmSync(file);
   fs.symlinkSync('/etc/hosts', file);
   assert.throws(() => readRepo(root), BuildError);
+});
+
+test('a submodule is rejected', () => {
+  const root = onePlugin();
+  execFileSync('git', ['update-index', '--add', '--cacheinfo', `160000,${'a'.repeat(40)},plugins/p/vendor`], { cwd: root });
+  assert.throws(() => readRepo(root), error => error instanceof BuildError && error.message.startsWith('plugins/p/vendor: '));
 });

@@ -17,7 +17,7 @@ markdown.renderer.rules.link_open = (tokens, index, options, env, self) => {
 
 for (const rule of ['heading_open', 'heading_close']) {
   markdown.renderer.rules[rule] = (tokens, index, options, env, self) => {
-    tokens[index].tag = `h${Math.min(6, Number(tokens[index].tag[1]) + 1)}`;
+    tokens[index].tag = `h${Math.min(6, Number(tokens[index].tag[1]) + 2)}`;
     return self.renderToken(tokens, index, options);
   };
 }

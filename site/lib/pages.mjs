@@ -84,7 +84,7 @@ function installSection(site, item, plugin) {
       <h2>Install</h2>
       ${removed.length
         ? html`<p class="notice">This plugin can't be installed now: it depends on ${removed.join(', ')}, which was removed from the marketplace.</p>`
-        : html`<div class="command"><pre><code>${command}</code></pre>${copyButton(command, 'Copy')}</div>`}
+        : html`<div class="command"><pre><code>${command}</code></pre>${copyButton(command, 'Copy', 'install command')}</div>`}
       ${item.type !== 'plugin' && !removed.length && html`<p>This installs the whole ${plugin.name} plugin, not just this ${item.type}.</p>`}
     </section>`;
 }
@@ -92,7 +92,7 @@ function installSection(site, item, plugin) {
 function useSection(site, item, siblings) {
   const components = siblings.filter(other => other.type !== 'plugin');
   return html`
-    ${item.invocation && html`<section><h2>Use</h2><p>In a session, type:</p><div class="command"><pre><code>${item.invocation}</code></pre>${copyButton(item.invocation, 'Copy')}</div></section>`}
+    ${item.invocation && html`<section><h2>Use</h2><p>In a session, type:</p><div class="command"><pre><code>${item.invocation}</code></pre>${copyButton(item.invocation, 'Copy', 'how to use it')}</div></section>`}
     ${components.length > 0 && html`
       <section>
         <h2>${item.type === 'plugin' ? 'What is inside' : 'Also in this plugin'}</h2>
@@ -130,7 +130,7 @@ function accessSection(site, plugin) {
       ${group('MCP servers', mcp.map(server => html`<strong>${server.name}</strong>: <code>${server.target}</code>${otherSettings(server)}`))}
       ${group('Scripts', scripts.map(file => html`<a href="${sourceUrl(site, `${plugin.folder}/${file}`)}">${file}</a>`))}
       ${group('Not analyzed', notAnalyzed)}
-      ${!hooks.length && !mcp.length && !scripts.length && !notAnalyzed.length && html`<p>No hooks, MCP servers or scripts found.</p>`}
+      ${!commands.length && !hooks.length && !mcp.length && !scripts.length && !notAnalyzed.length && html`<p>No hooks, MCP servers or scripts found.</p>`}
       ${installs.length > 0 && html`<p>Plugins installed with it have their own access: ${installs.map(({ name }, index) => html`${index > 0 && ', '}<a href="${site.base}plugins/${name}/">${name}</a>`)}.</p>`}
       <p>Collected automatically from the plugin's files. This is not a security review. <a href="${sourceUrl(site, plugin.folder)}">Read the source before you install</a>.</p>
     </section>`;
