@@ -76,7 +76,7 @@ Don't add `version` to this entry.
 
 ```json
 "dependencies": [
-  { "name": "engineering-paved-path", "version": "^0.1.0" }
+  { "name": "engineering-paved-path", "version": "^1.0.0" }
 ]
 ```
 
