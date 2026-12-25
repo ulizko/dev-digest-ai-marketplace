@@ -24,7 +24,7 @@ export function readRepo(root) {
   requireText(CATALOG, marketplace, 'name');
   if (!Array.isArray(marketplace.plugins)) throw new BuildError(CATALOG, 'plugins must be a list');
 
-  const plugins = marketplace.plugins.map(entry => readPlugin(entry, files, read));
+  const plugins = marketplace.plugins.map(entry => readPlugin(entry, files, read, marketplace.owner));
   const artifacts = [...plugins.flatMap(p => [p.artifact, ...p.skills, ...p.agents]), ...readDocs(files, read)];
   rejectDuplicates(artifacts);
   artifacts.sort((a, b) => TYPES.indexOf(a.type) - TYPES.indexOf(b.type) || a.name.localeCompare(b.name, 'en'));
@@ -92,7 +92,7 @@ function parseMarkdown(file, text) {
   return { frontmatter, body: match[2] };
 }
 
-function readPlugin(entry, files, read) {
+function readPlugin(entry, files, read, marketplaceOwner) {
   if (!isObject(entry)) throw new BuildError(CATALOG, 'every plugin must be an object');
   requireName(CATALOG, entry.name);
   const { source } = entry;
@@ -119,6 +119,7 @@ function readPlugin(entry, files, read) {
     name: entry.name,
     version: manifest.version,
     description: manifest.description,
+    owner: readOwner(manifest.author ?? marketplaceOwner),
     entry,
     manifest,
     folder,
@@ -128,6 +129,11 @@ function readPlugin(entry, files, read) {
     skills: skillFiles.map(file => skillArtifact(context, file)),
     agents: agentFiles.map(file => agentArtifact(context, file)),
   };
+}
+
+function readOwner(owner) {
+  const { name, url } = typeof owner === 'string' ? { name: owner } : owner ?? {};
+  return name ? { name, url: /^https?:\/\//i.test(url) ? url : null } : null;
 }
 
 function pluginArtifact({ plugin, folder, contents }, manifest) {

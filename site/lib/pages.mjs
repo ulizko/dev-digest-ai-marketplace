@@ -51,9 +51,10 @@ export function artifactPage(site, item) {
       <p class="kind">${item.type}</p>
       <h1>${item.name}</h1>
       <p class="description">${item.description}</p>
-      <p class="meta">${item.type !== 'plugin' && html`In <a href="${site.base}${plugin.artifact.url}">${plugin.name}</a> · `}Version ${plugin.version} · <a href="${sourceUrl(site, item.path)}">Source on GitHub</a></p>
+      <p class="meta">${item.type !== 'plugin' && html`In <a href="${site.base}${plugin.artifact.url}">${plugin.name}</a> · `}Version ${plugin.version}${owner(plugin)} · <a href="${sourceUrl(site, item.path)}">Source on GitHub</a></p>
       ${installSection(site, item, plugin)}
       ${useSection(site, item, siblings)}
+      ${item.type === 'plugin' && compatibilitySection(site, plugin)}
       ${dependencySection(site, plugin)}
       ${accessSection(site, plugin)}
       <section class="content">
@@ -62,6 +63,45 @@ export function artifactPage(site, item) {
           ? html`<p>Hidden while the plugin can't be installed. <a href="${sourceUrl(site, item.path)}">Read it on GitHub</a>.</p>`
           : raw(renderMarkdown(item.body, { path: item.type === 'plugin' ? `${item.path}/README.md` : item.path, repo: site.repo, commit: site.commit }))}
       </section>
+    </article>`);
+}
+
+export function releasesPage(site, releases) {
+  return layout(site, { title: `What's new · ${TITLE}`, description: 'Released versions of every plugin, newest first.' }, html`
+    <article>
+      <h1>What's new</h1>
+      ${releases.map(({ plugin, version, date, notes }) => html`
+        <section>
+          <h2><a href="${site.base}${plugin.artifact.url}">${plugin.name}</a> ${version}</h2>
+          <p class="meta"><time datetime="${date}">${date}</time></p>
+          ${notes ? raw(renderMarkdown(notes, { path: `${plugin.folder}/CHANGELOG.md`, repo: site.repo, commit: site.commit })) : html`<p>No release notes.</p>`}
+        </section>`)}
+    </article>`);
+}
+
+export function gettingStartedPage(site) {
+  const plugin = `<plugin>@${site.marketplace}`;
+  const step = (title, name, command, ...text) => html`
+    <section>
+      <h2>${title}</h2>
+      ${text.map(line => html`<p>${line}</p>`)}
+      <div class="command"><pre><code>${command}</code></pre>${copyButton(command, 'Copy', name)}</div>
+    </section>`;
+  return layout(site, { title: `Getting started · ${TITLE}`, description: 'Add the marketplace, then install, update and remove its plugins.' }, html`
+    <article>
+      <h1>Getting started</h1>
+      <p>Run these commands in a terminal. In a Claude Code session, <code>/plugin</code> opens the same actions as a menu.</p>
+      ${step('Add the marketplace', 'add command', `claude plugin marketplace add ${site.repo}`, 'You need this once.')}
+      ${step('Install a plugin', 'install command', `claude plugin install ${plugin}`,
+        html`<a href="${site.base}">Find a plugin</a>, check on its page what it can access, and copy its command. Its dependencies are installed too.`)}
+      <section>
+        <h2>Use it</h2>
+        <p>Type <code>/&lt;plugin&gt;:&lt;skill&gt;</code> to run a skill, or <code>@agent-&lt;plugin&gt;:&lt;agent&gt;</code> to call an agent. Each plugin page lists them. In a session that was already open, run <code>/reload-plugins</code> first.</p>
+      </section>
+      ${step('Update', 'update commands', `claude plugin marketplace update ${site.marketplace}\nclaude plugin update ${plugin}`,
+        html`New versions are listed in <a href="${site.base}whats-new/">What's new</a>.`)}
+      ${step('Remove', 'remove command', `claude plugin uninstall ${plugin} --prune`,
+        html`<code>--prune</code> also removes dependencies that nothing else needs.`)}
     </article>`);
 }
 
@@ -86,6 +126,17 @@ function installSection(site, item, plugin) {
         ? html`<p class="notice">This plugin can't be installed now: it depends on ${removed.join(', ')}, which was removed from the marketplace.</p>`
         : html`<div class="command"><pre><code>${command}</code></pre>${copyButton(command, 'Copy', 'install command')}</div>`}
       ${item.type !== 'plugin' && !removed.length && html`<p>This installs the whole ${plugin.name} plugin, not just this ${item.type}.</p>`}
+    </section>`;
+}
+
+const owner = ({ owner: by }) => by && html` · By ${by.url ? html`<a href="${by.url}">${by.name}</a>` : by.name}`;
+
+function compatibilitySection(site, plugin) {
+  const text = plugin.files.get('COMPATIBILITY.md')?.replace(/^\s*# .*\n/, '');
+  return html`
+    <section>
+      <h2>Compatibility</h2>
+      ${text ? raw(renderMarkdown(text, { path: `${plugin.folder}/COMPATIBILITY.md`, repo: site.repo, commit: site.commit })) : html`<p>Not stated.</p>`}
     </section>`;
 }
 
@@ -159,7 +210,10 @@ function layout(site, { title, description }, content) {
 </head>
 <body data-base="${base}" data-repo="${repo}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="${base}">${TITLE}</a> <a href="https://github.com/${repo}">GitHub</a></header>
+  <header>
+    <a href="${base}">${TITLE}</a>
+    <nav aria-label="Site"><a href="${base}getting-started/">Getting started</a> <a href="${base}whats-new/">What's new</a> <a href="https://github.com/${repo}">GitHub</a></nav>
+  </header>
   <main id="main">${content}</main>
   <p id="copied" class="visually-hidden" role="status"></p>
   <footer><p>Built from <a href="https://github.com/${repo}/commit/${commit}">${commit.slice(0, 7)}</a>. Plugins run code with your user privileges: <a href="https://github.com/${repo}/blob/${commit}/docs/SECURITY.md">what to check before you install</a>.</p></footer>
