@@ -2,6 +2,8 @@
 
 A public plugin marketplace for [Claude Code](https://code.claude.com/docs/en/plugin-marketplaces).
 
+Browse and search the plugins: https://ulizko.github.io/dev-digest-ai-marketplace/
+
 ## Install
 
 ```bash
