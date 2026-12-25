@@ -162,7 +162,8 @@ No bug reviewer → write `Bug review: not run` to `Reports` and go to section 4
      `UNVERIFIABLE`.
 4. Report: commits, the verdict as the verifier gave it, bug review (reviewer and
    result, or "not run"), and `Accepted` findings with reasons.
-5. Offer a retro with the `sdd-engineering:workflow-retro` skill for this slug.
+5. Tell the user that `/sdd-engineering:workflow-retro <slug>` gives a retro of the
+   run. Only the user can start it.
 
 ## What each agent gets
 

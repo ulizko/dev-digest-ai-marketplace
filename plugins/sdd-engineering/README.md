@@ -54,7 +54,7 @@ The reports folder holds only the files of one run and must be git-ignored. If i
 | `plan-verifier` agent | checks each criterion against code, tests and commits |
 | `run-plan` skill | runs steps, reviews and commits; you start it, Claude can't |
 | `spec-review` skill | the checklist and change rules for specs |
-| `workflow-retro` skill | reports the cost and problems of a finished run |
+| `workflow-retro` skill | reports the cost and problems of a finished run; only you can start it |
 | `engineering-insights` skill | records non-obvious findings in `INSIGHTS.md` |
 
 ## Access

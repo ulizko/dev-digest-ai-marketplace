@@ -2,6 +2,7 @@
 name: workflow-retro
 description: >-
   Use after a multi-agent run finishes: at the end of /sdd-engineering:run-plan, after a spec or planning round with several subagents, or when the user asks how a workflow went, what it cost in tokens, which agents ran and in what order, what they struggled with, repeated or missed, or how to improve the agents. Not for learnings about the code itself (sdd-engineering:engineering-insights) and not for single-agent work.
+disable-model-invocation: true
 ---
 
 # Workflow retro
