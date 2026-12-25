@@ -31,7 +31,7 @@ Plugins at version `0.x` are drafts.
 | --- | --- | --- |
 | [engineering-paved-path](plugins/engineering-paved-path/README.md) | engineering skills for TypeScript web projects | — |
 | [research-tools](plugins/research-tools/README.md) | researcher agent | — |
-| [architecture-review](plugins/architecture-review/README.md) | architectural boundary review agent | `engineering-paved-path` |
+| [architecture-review](plugins/architecture-review/README.md) | architectural boundary review for any repository | `engineering-paved-path` |
 
 ## Repository layout
 

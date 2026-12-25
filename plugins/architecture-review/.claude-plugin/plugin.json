@@ -1,7 +1,7 @@
 {
   "name": "architecture-review",
-  "version": "0.1.0",
-  "description": "Agent that reviews a Dev Digest diff for architectural boundary violations",
+  "version": "1.0.0",
+  "description": "Agent that reviews a diff for architectural boundary violations, using the repository's own rules first",
   "author": {
     "name": "Oleksandr Ulizko",
     "url": "https://github.com/ulizko"
@@ -9,7 +9,7 @@
   "dependencies": [
     {
       "name": "engineering-paved-path",
-      "version": "^0.1.0"
+      "version": "^1.0.0"
     }
   ]
 }
