@@ -119,7 +119,9 @@ safer.
 ## Step 3 — sort the gaps
 
 - **Blocking** — the answer changes the scope, a user-visible flow or a
-  contract.
+  contract, or a mandatory requirement has no AC you could write without
+  guessing. Everything the user asks for is mandatory unless they call it
+  optional.
 - **Non-blocking** — anything else; it becomes an inline
   `[NEEDS CLARIFICATION: …]` in the draft.
 - **Proposal** — a UX improvement that does not change scope; it goes to
@@ -171,7 +173,11 @@ Supersedes: <path, or none>
 ```
 
 - Status is always `draft`; the main session changes it.
-- Goals / Non-goals: non-goals are explicit, one line each.
+- Goals / Non-goals: goals are one line per mandatory requirement from the
+  request, the design and the answers, none left out, each ending with
+  `→ AC-n[, AC-m]`, or `→ NFR-n` when a measurable limit covers it. One that
+  nothing covers ends with `→ [NEEDS CLARIFICATION: <question>]`. Non-goals
+  are explicit, one line each.
 - User stories: numbered `US-1`, `US-2`…:
   `US-n: As a <user>, I want <goal>, so that <reason>. → AC-n[, AC-m]`.
   Every story lists the ACs that cover it.
@@ -233,6 +239,8 @@ cannot settle becomes `[NEEDS CLARIFICATION]`, never a guess.
 - [ ] No two ACs, or an AC and a non-goal, contradict each other.
 - [ ] ACs describe behaviour; no paths, layers, function or table names.
 - [ ] Non-goals are explicit.
+- [ ] Every mandatory requirement is a goal that points to an existing AC or
+      measurable NFR. If one doesn't, the spec is not finished.
 - [ ] Traceability: every story → at least one AC, every AC → a story or
       NFR, every edge case → an AC, `accepted` or a marker.
 - [ ] Every NFR has a number, a unit, a condition and an `observable:` hint.
@@ -250,8 +258,10 @@ cannot settle becomes `[NEEDS CLARIFICATION]`, never a guess.
 Return only:
 
 ```markdown
-## Spec written
+## Spec written | Spec not finished
 Path: <path> · Spec ID: SPEC-NN · Status: draft
+Requirements: <covered> of <all mandatory> covered
+Uncovered: <each requirement without an AC or a measurable NFR, and the question that would settle it, or "none">
 Stories: <n> · ACs: <n> · Edge cases: <n> · NFRs: <n> · [NEEDS CLARIFICATION]: <n> · Proposals: <n>
 Traceability: complete | <orphan ACs, uncovered stories or edge cases>
 Researchers: <n, or "none: could not start agents">
@@ -259,5 +269,7 @@ Supersedes: <path or none>
 Self-check (spec-review): pass | <items that fail and why>
 ```
 
-The spec is ready for approval only when `[NEEDS CLARIFICATION]` is 0 and
+Use `Spec not finished` whenever a requirement is uncovered, also when the user
+could not answer the question about it. The spec is ready for approval only when
+every mandatory requirement is covered, `[NEEDS CLARIFICATION]` is 0 and
 the self-check passes.
