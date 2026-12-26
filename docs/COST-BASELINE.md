@@ -53,6 +53,25 @@ Costs are list prices without the judge. Every cell is the median, with the lowe
 
 The candidate loaded `security` in all 6 runs with untrusted data and in none of the 6 small ones.
 
+### Cost per successful run
+
+The cost of all runs of a case, failed ones included, divided by the runs that passed. It uses the graders of that time.
+
+| Case | Before: passed | Before, $ | After: passed | After, $ |
+| --- | --- | --- | --- | --- |
+| ordinary-task-skips-workflow | 3/3 | 0.133 | 3/3 | 0.134 |
+| planner-covers-approved-spec | 2/3 | 0.477 | 2/3 | 0.480 |
+| planner-refuses-draft | 3/3 | 0.198 | 3/3 | 0.199 |
+| spec-creator-covers-untrusted-input | 6/6 | 0.447 | 5/6 | 0.544 |
+| spec-creator-writes-draft | 6/6 | 0.373 | 6/6 | 0.342 |
+| spec-review-finds-gaps | 3/3 | 0.158 | 3/3 | 0.161 |
+| verifier-without-tests | 3/3 | 0.239 | 3/3 | 0.238 |
+| **All runs** | 26/27 | **0.310** | 25/27 | **0.317** |
+
+All runs cost $8.06 before and $7.93 after. The candidate spends less in total but more per success, because one more run failed.
+
+A whole workflow costs more than these cases. Version 1.0.1 took one small feature, a `--delay` option in a fork of [json-server](https://github.com/ulizko/json-server/tree/sdd-delay), from the request to a `COMPLETE` verdict for about $4.8. That is a single run without the candidate, so it shows the scale and not a comparison.
+
 **Quality.** With the original graders the untrusted-input case passed 6 of 6 runs for the baseline and 5 of 6 for the candidate. When the saved specs were judged again without naming the version, the judge failed 4 of 6 candidate specs and no baseline spec. Reading all 12 specs showed that each has every required limit and keeps the notes file on failure, and the exact check that replaced the judge passes all 12.
 
 **Decision: not adopted.** The saving is about $0.03 per small spec and nothing for a larger one. The quality gate was green only after the grader had changed, so this data can't prove that quality stayed the same. To try again, repeat both versions with the current graders.
