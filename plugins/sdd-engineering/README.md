@@ -23,7 +23,7 @@ This also installs `engineering-paved-path`, `research-tools` and `architecture-
 
 ## Use
 
-1. **Spec.** Type `@agent-sdd-engineering:spec-creator` with the feature request and any designs or links. Answer its questions. It writes `specs/SPEC-NN-<slug>.md` with `Status: draft`.
+1. **Spec.** Type `@agent-sdd-engineering:spec-creator` with the feature request and any designs or links. Answer its questions. It writes `specs/SPEC-NN-<slug>.md` with `Status: draft`. If a mandatory requirement has no acceptance criterion, it reports `Spec not finished`.
 2. **Approve the spec.** Read it, then ask Claude to check it with the `sdd-engineering:spec-review` skill and set `Status: approved`.
 3. **Plan.** Type `@agent-sdd-engineering:implementation-planner` with the spec path. Ask Claude to save the plan it returns to `.agent-reports/<spec-slug>/implementation-plan.md`.
 4. **Run.** Type `/sdd-engineering:run-plan <spec path> <plan path>`. Add `bug-reviewer=<agent or command>` if you have one.
