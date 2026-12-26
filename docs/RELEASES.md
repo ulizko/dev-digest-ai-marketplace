@@ -58,6 +58,25 @@ To go back to stable, run the same commands without `#next`.
 
 ## Rollback
 
+### In one project
+
+A user can return to an earlier release without waiting for a fix. Add the marketplace pinned to the tag of that release:
+
+```bash
+claude plugin uninstall <name>@dev-digest-ai-marketplace --scope project --prune --keep-data -y
+claude plugin marketplace remove dev-digest-ai-marketplace
+claude plugin marketplace add "ulizko/dev-digest-ai-marketplace#<name>--v<good-version>" --scope project
+claude plugin install <name>@dev-digest-ai-marketplace --scope project
+```
+
+Start a new session and check the version with `claude plugin list`. While the marketplace is pinned, `claude plugin update` stays on that release. To return to the latest version, run the same commands without `#<name>--v<good-version>`.
+
+- `marketplace remove` works for the whole computer: it also uninstalls the plugins of this marketplace in other projects.
+- The tag pins every plugin of the marketplace, not only `<name>`.
+- `--keep-data` keeps the plugin's data folder. Files that a plugin wrote into the project, such as specs, reports and commits, stay as they are. Undo them with git.
+
+### For everyone
+
 Roll forward: publish the old content under a new, higher version.
 
 1. On a new branch, restore the content of the last good version:
